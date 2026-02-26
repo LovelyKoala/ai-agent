@@ -1,4 +1,7 @@
 
+## 导出当前环境
+
+conda env export > environment.yml
 
 ## 复现本地环境
 conda create -n myenv python=3.12

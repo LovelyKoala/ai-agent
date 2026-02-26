@@ -6,7 +6,6 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 import os
 import requests
-import gradio as gr
 
 PERSIST_DIRECTORY = "./medical_knowledge"
 EMBEDDINGS_MODULE_NAME = "shibing624/text2vec-base-chinese"
@@ -176,13 +175,17 @@ def launch_doctor():
     pdf_files = [f for f in os.listdir() if f.endswith('.pdf')]
     paper_list = "\n".join([f"• {f}" for f in pdf_files])
 
-    demo = gr.Interface(
-        fn=ask_doctor,
-        title="📚 论文增强版AI医生",
-        description=f"**基于以下 {len(pdf_files)} 篇医学文献的知识库：**\n{paper_list}",
-        theme="soft",
-        live=True
-    )
+    import gradio as gr
+    with gr.Blocks(title="📚 论文增强版AI医生", theme=gr.themes.Default()) as demo:
+        gr.Markdown(f"**基于以下 {len(pdf_files)} 篇医学文献的知识库：**\n{paper_list}")
+        # 输入框在上
+        input_box = gr.Textbox(label="您的症状", lines=5)
+        # 输出框在下
+        output_box = gr.Textbox(label="诊断建议", lines=10)
+        # 提交按钮（可选）
+        submit_btn = gr.Button("提交", variant="primary")
+        # 点击按钮触发函数
+        submit_btn.click(fn=ask_doctor, inputs=input_box, outputs=output_box)
 
     print("✅ 启动成功！请点击下方网址打开AI医生")
     demo.launch(share=True)
